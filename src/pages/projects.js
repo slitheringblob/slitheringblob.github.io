@@ -6,7 +6,7 @@ export default function ProjectsPage() {
   return (
     <BlockWrapper
       title="Projects | Jaydeep Ganatra"
-      description="Selected software projects by Jaydeep Ganatra across frontend, backend, and product engineering."
+      description="Side projects by Jaydeep Ganatra: Nosk, Freeder, ezRAG, and a few smaller ones."
     >
       <Projects />
     </BlockWrapper>

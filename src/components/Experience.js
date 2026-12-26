@@ -2,57 +2,74 @@ import React from "react";
 import { FiArrowUpRight } from "react-icons/fi";
 import userData from "@/constants/data";
 
-// Each company keeps one colour across all its roles.
-const palette = ["var(--blue)", "var(--violet)", "var(--green)", "var(--cyan)", "var(--orange)", "var(--rose)"];
-const companies = [...new Set(userData.experience.map((item) => item.company))];
-const companyColor = (company) => palette[companies.indexOf(company) % palette.length];
-
 export default function Experience() {
   return (
     <section className="editorial-wrap pb-12 pt-10 md:pb-20">
-      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-        <div className="lg:sticky lg:top-8 lg:self-start">
-          <p className="eyebrow">career</p>
-          <h1 className="section-title mt-8">
-            <span className="grad" style={{ "--g1": "var(--violet)", "--g2": "var(--rose)", "--g3": "var(--orange)" }}>
-              Experience.
-            </span>
-          </h1>
-          <p className="mt-6 max-w-xl text-sm leading-7 md:text-base md:leading-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div>
+          <h1 className="section-title">Experience.</h1>
+          <p className="mt-4 text-sm leading-7 md:text-base">
             Two companies since 2019, mostly backend and applied ML.
           </p>
         </div>
+        <a href={userData.resumeUrl} target="_blank" rel="noreferrer" className="text-link">
+          Resume (PDF) <FiArrowUpRight />
+        </a>
+      </div>
 
-        <div className="relative pl-0 md:pl-10">
-          <div className="timeline-rail absolute left-3 top-0 hidden h-full w-0.5 rounded-full md:block" />
-          <div className="space-y-6">
-            {userData.experience.map((item, idx) => (
-              <article
-                key={`${item.year}-${item.title}`}
-                className={`soft-card lift relative p-6 md:p-8 ${idx === 0 ? "tinted" : ""}`}
-                style={{ "--c": companyColor(item.company) }}
-              >
-                <div className={`timeline-dot absolute -left-[34px] top-10 hidden h-3.5 w-3.5 rounded-full md:block ${idx === 0 ? "timeline-dot--live" : ""}`} />
-                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                  <div>
-                    <p className="section-kicker text-[var(--c)]">{item.year}</p>
-                    <h2 className="mt-3 text-xl text-[var(--txt)] md:text-2xl">{item.title}</h2>
-                    <a
-                      href={item.companyLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[var(--c)] hover:underline underline-offset-4"
-                    >
-                      {item.company} <FiArrowUpRight />
-                    </a>
-                  </div>
-                  <div className="max-w-xl">
-                    <p className="text-sm leading-7 md:text-base">{item.desc}</p>
-                  </div>
-                </div>
-              </article>
+      <div className="panel mt-10 px-5 md:px-10">
+        {userData.experience.map((job) => (
+          <article
+            key={job.company}
+            className="grid gap-8 border-t border-[var(--bdr)] py-9 first:border-t-0 md:grid-cols-[15rem_1fr] md:gap-12 md:py-12"
+          >
+            <header className="md:sticky md:top-8 md:self-start">
+              <h2 className="text-2xl text-[var(--txt)] md:text-[26px]">
+                <a href={job.companyLink} target="_blank" rel="noreferrer" className="transition hover:text-[var(--amber)]">
+                  {job.company}
+                </a>
+              </h2>
+              <p className="mt-2 text-xs text-[var(--txt-2)]">{job.period}</p>
+              {/* Oldest role first; the last one is where they ended up */}
+              <ol className="mt-5 space-y-1.5 text-xs text-[var(--txt-3)]">
+                {job.roles.map((role) => (
+                  <li key={role} className="last:font-semibold last:text-[var(--txt)]">
+                    {role}
+                  </li>
+                ))}
+              </ol>
+            </header>
+
+            <div className="space-y-10">
+              {job.work.map((item) => (
+                <section key={item.title}>
+                  <h3 className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-base text-[var(--txt)] md:text-lg">
+                    {item.title}
+                    {item.year && (
+                      <span className="text-xs font-normal tracking-normal text-[var(--txt-3)]">{item.year}</span>
+                    )}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7">{item.desc}</p>
+                  {item.result && (
+                    <p className="mt-2 text-sm font-semibold leading-7 text-[var(--txt)]">{item.result}</p>
+                  )}
+                  {item.stack && <p className="mt-3 text-xs text-[var(--txt-3)]">{item.stack}</p>}
+                </section>
+              ))}
+            </div>
+          </article>
+        ))}
+
+        <div className="grid gap-4 border-t border-[var(--bdr)] py-8 md:grid-cols-[15rem_1fr] md:gap-12">
+          <h2 className="text-sm text-[var(--txt-2)]">Before that</h2>
+          <ul className="space-y-2 text-sm text-[var(--txt-2)]">
+            {userData.earlier.map((item) => (
+              <li key={item.text} className="grid grid-cols-[3.5rem_1fr]">
+                <span className="text-[var(--txt-3)]">{item.year}</span>
+                {item.text}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>
