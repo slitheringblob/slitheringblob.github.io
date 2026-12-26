@@ -1,7 +1,7 @@
 const userData = {
   githubUsername: "slitheringblob",
   name: "Jaydeep Ganatra",
-  designation: "Senior Software Engineer",
+  designation: "Lead AI Solutions Engineer",
   roleSummary: "Applied ML, agents, and product engineering.",
   avatarUrl: "/avatar.jpg",
   email: "work@jaydeepganatra.dev",
@@ -12,10 +12,10 @@ const userData = {
     title: "I build applied machine learning systems, agents, and product software.",
     intro:
       "My work sits at the intersection of model-driven systems and product delivery: retrieval, backend services, cloud infrastructure, and usable interfaces.",
-    currentRole: "Senior Software Engineer / Design Principal at thinkbridge",
+    currentRole: "Lead AI Solutions Engineer at thinkbridge",
     currentRoleUrl: "https://thinkbridge.com/",
     currentSummary:
-      "Building and using an internal no-code platform that turns concrete requirements into full-fledged systems solving business problems for small and medium businesses at low cost.",
+      "I built the coding agent that 200 people at thinkbridge use to evolve the software our platform generates. The platform builds custom business systems and is very opinionated about how they should run. The agent runs workflows written in a DSL I designed, on a GKE cluster that scales with the load.",
     stats: [
       {
         label: "Focus",
@@ -107,12 +107,14 @@ const userData = {
       company: "thinkbridge",
       companyLink: "https://thinkbridge.com",
       period: "Aug 2021 – now",
-      roles: ["Associate Software Engineer", "Software Engineer", "Senior Software Engineer"],
+      roles: ["Associate Software Engineer", "Software Engineer", "Senior Software Engineer", "Lead AI Solutions Engineer"],
       work: [
         {
-          title: "Internal no-code platform",
+          title: "Coding agent",
           year: "now",
-          desc: "Building and using a platform that turns concrete requirements into working systems for small and medium businesses.",
+          desc: "Our platform turns how a business works into a custom software system, and is very opinionated about how that system should run. My coding agent keeps evolving those systems, using workflows written in a DSL I designed. I built all of it, from the autoscaling GKE cluster to the integrations into the platform.",
+          result: "200 employees use it on their business operating systems, and a 20-person internal team uses it to evolve the platform, which is built on itself.",
+          stack: "TypeScript, Node.js, Bun, GKE",
         },
         {
           title: "AI interview pathways",
