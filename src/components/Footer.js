@@ -7,14 +7,14 @@ export default function Footer() {
     <footer className="editorial-wrap pb-8 pt-20 md:pb-12">
       <div className="section-divider" />
       <div className="flex flex-col gap-8 py-8 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-lg">
-          <p className="section-kicker">Open for thoughtful work</p>
-        </div>
+        <p className="text-xs text-[var(--txt-2)]">
+          © {new Date().getFullYear()} {userData.name}
+        </p>
 
-        <div className="flex flex-col gap-3 text-sm md:items-end">
+        <div className="flex flex-col gap-3 text-xs md:items-end">
           <a
             href={`mailto:${userData.email}`}
-            className="inline-flex items-center gap-2 text-[var(--text)] transition hover:text-[var(--accent-red)]"
+            className="inline-flex items-center gap-2 text-[var(--txt)] transition hover:text-[var(--rose)]"
           >
             {userData.email} <FiArrowUpRight />
           </a>
@@ -22,13 +22,10 @@ export default function Footer() {
             href={userData.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 text-[var(--text)] transition hover:text-[var(--accent-blue)]"
+            className="inline-flex items-center gap-2 text-[var(--txt)] transition hover:text-[var(--blue)]"
           >
             Resume <FiArrowUpRight />
           </a>
-          <p className="text-[var(--text-muted)]">
-            © {new Date().getFullYear()} {userData.name}
-          </p>
         </div>
       </div>
     </footer>
