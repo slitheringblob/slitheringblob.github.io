@@ -6,7 +6,7 @@ export default function ExperiencePage() {
   return (
     <BlockWrapper
       title="Experience | Jaydeep Ganatra"
-      description="Career timeline and engineering experience of Jaydeep Ganatra."
+      description="Where Jaydeep Ganatra has worked and what they built: thinkbridge since 2021, HDFC Bank before that."
     >
       <Experience />
     </BlockWrapper>

@@ -51,7 +51,9 @@ export default function Navbar() {
           <div className="flex flex-col gap-4 md:items-end">
             <nav className="flex flex-wrap items-center gap-2 md:gap-3">
               {navigation.map((item) => {
-                const isActive = router.asPath === item.href;
+                // URLs end in a slash (trailingSlash), the hrefs above don't
+                const path = router.asPath.split(/[?#]/)[0].replace(/(.)\/$/, "$1");
+                const isActive = path === item.href;
 
                 return (
                   <Link
