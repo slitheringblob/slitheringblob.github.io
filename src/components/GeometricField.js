@@ -21,6 +21,9 @@ const RIPPLE_PUSH = 16;
 const RIPPLE_LIFE = 2.4;
 const MAX_RIPPLES = 6;
 
+// Highlights are drawn as solid strokes grouped into this many brightness levels
+const LEVELS = 5;
+
 function parseColor(value) {
   let hex = value.trim().replace("#", "");
   if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("");
@@ -108,6 +111,7 @@ export default function GeometricField() {
         const dy = y - ripple.y;
         const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
         const offset = (d - ripple.age * RIPPLE_SPEED) / RIPPLE_BAND;
+        if (offset > 3 || offset < -3) continue;
         const push = Math.exp(-offset * offset) * RIPPLE_PUSH * (1 - ripple.age / RIPPLE_LIFE);
         x += (dx / d) * push;
         y += (dy / d) * push;
@@ -117,30 +121,72 @@ export default function GeometricField() {
       point.y = y;
     }
 
+    // Adds a segment to the Path2D stored under `key` in `paths`, creating it if needed.
+    function addSegment(paths, key, x0, y0, x1, y1) {
+      let path = paths.get(key);
+      if (!path) paths.set(key, (path = new Path2D()));
+      path.moveTo(x0, y0);
+      path.lineTo(x1, y1);
+    }
+
+    // Each frame builds a handful of batched paths rather than stroking every square once
+    // per highlight: only segments near the cursor or inside a shockwave's band are
+    // highlighted, bucketed by brightness and drawn in solid colour. This keeps clicks cheap.
     function draw() {
       ctx.clearRect(0, 0, width, height);
       const cx = width / 2 + (pointer.x - width / 2) * 0.15 * pointer.strength;
       const cy = height / 2 + (pointer.y - height / 2) * 0.15 * pointer.strength;
-      const pointerDist = Math.hypot(pointer.x - cx, pointer.y - cy);
       const twist =
         0.07 +
         0.05 * Math.sin(time * 0.4) +
         (pointer.x / width - 0.5) * 0.12 * pointer.strength +
         Math.min(spinBoost * 0.004, 0.03);
+      const glowOn = pointer.strength > 0.01;
+      const rippleRadii = ripples.map((ripple) => ripple.age * RIPPLE_SPEED);
+      const rippleLife = ripples.map((ripple) => 1 - ripple.age / RIPPLE_LIFE);
 
-      ctx.lineJoin = "round";
+      const basePaths = new Map(); // fade level -> path
+      const glowPaths = new Map(); // accent * LEVELS + level -> path
+      const ripplePaths = new Map(); // ripple * LEVELS + level -> path
+      const dotPaths = accents.map(() => new Path2D());
+
+      const highlight = (x0, y0, x1, y1, accentIndex) => {
+        const mx = (x0 + x1) / 2;
+        const my = (y0 + y1) / 2;
+        if (glowOn) {
+          const d = Math.hypot(mx - pointer.x, my - pointer.y);
+          if (d < GLOW_R) {
+            const level = Math.ceil(pointer.strength * (1 - d / GLOW_R) * LEVELS);
+            if (level > 0) addSegment(glowPaths, accentIndex * LEVELS + level - 1, x0, y0, x1, y1);
+          }
+        }
+        for (let r = 0; r < ripples.length; r++) {
+          const off = Math.abs(Math.hypot(mx - ripples[r].x, my - ripples[r].y) - rippleRadii[r]);
+          if (off < RIPPLE_BAND) {
+            const level = Math.ceil(rippleLife[r] * (1 - off / RIPPLE_BAND) * LEVELS);
+            if (level > 0) addSegment(ripplePaths, r * LEVELS + level - 1, x0, y0, x1, y1);
+          }
+        }
+      };
 
       let size = diagonal * 0.75;
       for (let i = 0; i < MAX_SQUARES && size > 4; i++, size *= SHRINK) {
+        // Every sixth square is a little brighter; the tiniest ones fade into the centre
+        const fadeLevel = Math.round((i % 6 === 0 ? 1 : 0.75) * smooth(size / 40) * 4);
+        if (fadeLevel === 0) continue;
+        let base = basePaths.get(fadeLevel);
+        if (!base) basePaths.set(fadeLevel, (base = new Path2D()));
+
         const rot = spin * 0.1 + i * twist + Math.PI / 4;
         const outerR = size / Math.SQRT2;
-        const innerR = size / 2;
-        // Every sixth square is a little brighter; the tiniest ones fade into the centre
-        const fade = (i % 6 === 0 ? 1 : 0.75) * smooth(size / 40);
-        const accent = accents[i % accents.length];
-
+        const accentIndex = i % accents.length;
+        const dots = dotPaths[accentIndex];
         const steps = Math.max(4, Math.round(size / EDGE_STEP));
-        const path = new Path2D();
+        let firstX = 0;
+        let firstY = 0;
+        let prevX = 0;
+        let prevY = 0;
+
         for (let k = 0; k < 4; k++) {
           const a0 = rot + (k * TAU) / 4;
           const a1 = rot + ((k + 1) * TAU) / 4;
@@ -151,59 +197,51 @@ export default function GeometricField() {
           for (let step = 0; step < steps; step++) {
             const u = step / steps;
             displace(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u);
-            if (k === 0 && step === 0) path.moveTo(point.x, point.y);
-            else path.lineTo(point.x, point.y);
+            if (k === 0 && step === 0) {
+              base.moveTo(point.x, point.y);
+              firstX = point.x;
+              firstY = point.y;
+            } else {
+              base.lineTo(point.x, point.y);
+              highlight(prevX, prevY, point.x, point.y, accentIndex);
+            }
+            if (step === 0) {
+              dots.moveTo(point.x + 1.8, point.y);
+              dots.arc(point.x, point.y, 1.8, 0, TAU);
+            }
+            prevX = point.x;
+            prevY = point.y;
           }
         }
-        path.closePath();
-
-        ctx.globalAlpha = fade;
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = ringStyle;
-        ctx.stroke(path);
-
-        // Light up the edges near the cursor
-        if (pointer.strength > 0.01 && outerR >= pointerDist - GLOW_R && innerR <= pointerDist + GLOW_R) {
-          const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, GLOW_R);
-          glow.addColorStop(0, rgba(accent, 0.95 * pointer.strength));
-          glow.addColorStop(1, rgba(accent, 0));
-          ctx.globalAlpha = Math.max(fade, 0.6);
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = glow;
-          ctx.stroke(path);
-        }
-
-        // Colour the band of each shockwave as it passes through
-        for (const ripple of ripples) {
-          const rr = ripple.age * RIPPLE_SPEED;
-          const d = Math.hypot(ripple.x - cx, ripple.y - cy);
-          if (outerR + d < rr - RIPPLE_BAND || innerR - d > rr + RIPPLE_BAND || d - outerR > rr + RIPPLE_BAND) continue;
-          const life = 1 - ripple.age / RIPPLE_LIFE;
-          const outer = rr + RIPPLE_BAND;
-          const band = ctx.createRadialGradient(ripple.x, ripple.y, 0, ripple.x, ripple.y, outer);
-          band.addColorStop(0, rgba(ripple.color, 0));
-          band.addColorStop(Math.max(0, rr - RIPPLE_BAND) / outer, rgba(ripple.color, 0));
-          band.addColorStop(rr / outer, rgba(ripple.color, 0.9 * life));
-          band.addColorStop(1, rgba(ripple.color, 0));
-          ctx.globalAlpha = Math.max(fade, 0.5);
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = band;
-          ctx.stroke(path);
-        }
-
-        // Corner dots
-        ctx.globalAlpha = fade * 0.7;
-        ctx.fillStyle = rgba(accent, 0.9);
-        ctx.beginPath();
-        for (let k = 0; k < 4; k++) {
-          const a = rot + (k * TAU) / 4;
-          displace(cx + Math.cos(a) * outerR, cy + Math.sin(a) * outerR);
-          ctx.moveTo(point.x + 1.8, point.y);
-          ctx.arc(point.x, point.y, 1.8, 0, TAU);
-        }
-        ctx.fill();
+        base.lineTo(firstX, firstY);
+        highlight(prevX, prevY, firstX, firstY, accentIndex);
       }
 
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = ringStyle;
+      for (const [fadeLevel, path] of basePaths) {
+        ctx.globalAlpha = fadeLevel / 4;
+        ctx.stroke(path);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 2;
+      for (const [key, path] of glowPaths) {
+        ctx.strokeStyle = rgba(accents[Math.floor(key / LEVELS)], (0.95 * ((key % LEVELS) + 1)) / LEVELS);
+        ctx.stroke(path);
+      }
+      for (const [key, path] of ripplePaths) {
+        ctx.strokeStyle = rgba(ripples[Math.floor(key / LEVELS)].color, (0.9 * ((key % LEVELS) + 1)) / LEVELS);
+        ctx.stroke(path);
+      }
+
+      ctx.globalAlpha = 0.6;
+      accents.forEach((accent, index) => {
+        ctx.fillStyle = rgba(accent, 0.9);
+        ctx.fill(dotPaths[index]);
+      });
       ctx.globalAlpha = 1;
     }
 
