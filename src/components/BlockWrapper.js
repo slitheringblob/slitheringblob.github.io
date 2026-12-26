@@ -8,9 +8,9 @@ export default function BlockWrapper({ children, ...customMeta }) {
   const router = useRouter();
 
   const meta = {
-    title: "Jaydeep Ganatra | Senior Software Engineer",
+    title: "Jaydeep Ganatra | Lead AI Solutions Engineer",
     description:
-      "Portfolio of Jaydeep Ganatra, a senior software engineer building full-stack products, platforms, and applied machine learning systems.",
+      "Portfolio of Jaydeep Ganatra, a Lead AI Solutions Engineer building full-stack products, platforms, and applied machine learning systems.",
     image: "/avatar.jpg",
     type: "website",
     ...customMeta,
