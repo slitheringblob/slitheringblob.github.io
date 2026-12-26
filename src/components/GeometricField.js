@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from "react";
 
-// Animated background: concentric rings centred on the viewport. Each ring is a regular
-// polygon (3–8 sides) that morphs to a circle and back in a wave travelling outwards;
-// neighbouring rings counter-rotate. The cursor bends and lights up nearby rings, clicks
-// send a shockwave, and scrolling spins everything faster. Colours come from the theme tokens.
+// Animated background: a square vortex. Nested squares, each smaller and rotated a little
+// further than the last, form a tunnel centred on the viewport. The cursor bends and lights
+// up nearby edges and its horizontal position sets the twist, clicks send a shockwave, and
+// scrolling spins and winds the vortex tighter. Colours come from the theme tokens.
 
 const TAU = Math.PI * 2;
-const SPACING = 40;
+const SHRINK = 0.93;
+const MAX_SQUARES = 46;
+const EDGE_STEP = 18;
 const ACCENTS = ["--amber", "--blue", "--violet", "--green", "--rose", "--cyan", "--orange"];
 
 const LENS_R = 170;
@@ -46,7 +48,7 @@ export default function GeometricField() {
 
     let width = 0;
     let height = 0;
-    let maxR = 0;
+    let diagonal = 0;
     let ringStyle = "rgba(128,128,128,0.15)";
     let accents = [];
 
@@ -60,6 +62,7 @@ export default function GeometricField() {
     let last = performance.now();
     let raf = 0;
     let rippleCount = 0;
+    let tap = null;
 
     function readColors() {
       const styles = getComputedStyle(document.documentElement);
@@ -68,30 +71,28 @@ export default function GeometricField() {
       accents = ACCENTS.map((name) => parseColor(styles.getPropertyValue(name) || "#888888"));
     }
 
+    // Sized from the element, which is 100lvh tall, so the mobile address bar showing and
+    // hiding doesn't resize (and clear) the canvas mid-scroll.
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const nextWidth = canvas.clientWidth || window.innerWidth;
+      const nextHeight = canvas.clientHeight || window.innerHeight;
+      if (nextWidth === width && nextHeight === height && canvas.width === Math.round(width * dpr)) return;
+      width = nextWidth;
+      height = nextHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      maxR = Math.hypot(width, height) / 2 + SPACING;
+      diagonal = Math.hypot(width, height);
       if (!pointer.active) {
         pointer.x = pointer.tx = width / 2;
         pointer.y = pointer.ty = height / 2;
       }
     }
 
-    // Position of angle `a` on ring `r`, morphed between polygon and circle, then displaced
-    // by the cursor lens and any shockwaves. Writes into `point` to avoid allocations.
-    function place(a, rot, r, sides, morph, cx, cy) {
-      const seg = TAU / sides;
-      const local = (((a - rot) % seg) + seg) % seg - seg / 2;
-      const polyR = (r * Math.cos(Math.PI / sides)) / Math.cos(local);
-      const radius = r + (polyR - r) * morph;
-      let x = cx + Math.cos(a) * radius;
-      let y = cy + Math.sin(a) * radius;
-
+    // Displace a point by the cursor lens and any shockwaves. Writes into `point` to avoid
+    // allocations.
+    function displace(x, y) {
       if (pointer.strength > 0.01) {
         const dx = x - pointer.x;
         const dy = y - pointer.y;
@@ -118,31 +119,41 @@ export default function GeometricField() {
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
-      const cx = width / 2 + (pointer.x - width / 2) * 0.04 * pointer.strength;
-      const cy = height / 2 + (pointer.y - height / 2) * 0.04 * pointer.strength;
+      const cx = width / 2 + (pointer.x - width / 2) * 0.15 * pointer.strength;
+      const cy = height / 2 + (pointer.y - height / 2) * 0.15 * pointer.strength;
       const pointerDist = Math.hypot(pointer.x - cx, pointer.y - cy);
-      const ringCount = Math.ceil(maxR / SPACING);
+      const twist =
+        0.07 +
+        0.05 * Math.sin(time * 0.4) +
+        (pointer.x / width - 0.5) * 0.12 * pointer.strength +
+        Math.min(spinBoost * 0.004, 0.03);
 
       ctx.lineJoin = "round";
 
-      for (let i = 1; i <= ringCount; i++) {
-        const r = i * SPACING;
-        const fade = smooth(1 - r / maxR);
-        if (fade < 0.01) continue;
-
-        const sides = 3 + ((i - 1) % 6);
-        const dir = i % 2 ? 1 : -1;
-        const rot = spin * dir * 0.08 * (1 + 3 / i) + i * 0.3;
-        const morph = 0.5 + 0.5 * Math.sin(time * 0.6 - i * 0.45);
-        const innerR = r * (1 - morph * (1 - Math.cos(Math.PI / sides)));
+      let size = diagonal * 0.75;
+      for (let i = 0; i < MAX_SQUARES && size > 4; i++, size *= SHRINK) {
+        const rot = spin * 0.1 + i * twist + Math.PI / 4;
+        const outerR = size / Math.SQRT2;
+        const innerR = size / 2;
+        // Every sixth square is a little brighter; the tiniest ones fade into the centre
+        const fade = (i % 6 === 0 ? 1 : 0.75) * smooth(size / 40);
         const accent = accents[i % accents.length];
 
-        const steps = Math.max(36, Math.round((TAU * r) / 12));
+        const steps = Math.max(4, Math.round(size / EDGE_STEP));
         const path = new Path2D();
-        for (let k = 0; k <= steps; k++) {
-          place(rot + (k / steps) * TAU, rot, r, sides, morph, cx, cy);
-          if (k === 0) path.moveTo(point.x, point.y);
-          else path.lineTo(point.x, point.y);
+        for (let k = 0; k < 4; k++) {
+          const a0 = rot + (k * TAU) / 4;
+          const a1 = rot + ((k + 1) * TAU) / 4;
+          const x0 = cx + Math.cos(a0) * outerR;
+          const y0 = cy + Math.sin(a0) * outerR;
+          const x1 = cx + Math.cos(a1) * outerR;
+          const y1 = cy + Math.sin(a1) * outerR;
+          for (let step = 0; step < steps; step++) {
+            const u = step / steps;
+            displace(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u);
+            if (k === 0 && step === 0) path.moveTo(point.x, point.y);
+            else path.lineTo(point.x, point.y);
+          }
         }
         path.closePath();
 
@@ -151,8 +162,8 @@ export default function GeometricField() {
         ctx.strokeStyle = ringStyle;
         ctx.stroke(path);
 
-        // Light up the stretch of ring near the cursor
-        if (pointer.strength > 0.01 && r >= pointerDist - GLOW_R && innerR <= pointerDist + GLOW_R) {
+        // Light up the edges near the cursor
+        if (pointer.strength > 0.01 && outerR >= pointerDist - GLOW_R && innerR <= pointerDist + GLOW_R) {
           const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, GLOW_R);
           glow.addColorStop(0, rgba(accent, 0.95 * pointer.strength));
           glow.addColorStop(1, rgba(accent, 0));
@@ -166,7 +177,7 @@ export default function GeometricField() {
         for (const ripple of ripples) {
           const rr = ripple.age * RIPPLE_SPEED;
           const d = Math.hypot(ripple.x - cx, ripple.y - cy);
-          if (r + d < rr - RIPPLE_BAND || innerR - d > rr + RIPPLE_BAND || d - r > rr + RIPPLE_BAND) continue;
+          if (outerR + d < rr - RIPPLE_BAND || innerR - d > rr + RIPPLE_BAND || d - outerR > rr + RIPPLE_BAND) continue;
           const life = 1 - ripple.age / RIPPLE_LIFE;
           const outer = rr + RIPPLE_BAND;
           const band = ctx.createRadialGradient(ripple.x, ripple.y, 0, ripple.x, ripple.y, outer);
@@ -180,12 +191,13 @@ export default function GeometricField() {
           ctx.stroke(path);
         }
 
-        // Corner dots, brightest when the ring is fully polygonal
-        ctx.globalAlpha = fade * (0.25 + 0.75 * morph);
+        // Corner dots
+        ctx.globalAlpha = fade * 0.7;
         ctx.fillStyle = rgba(accent, 0.9);
         ctx.beginPath();
-        for (let c = 0; c < sides; c++) {
-          place(rot + (c / sides) * TAU, rot, r, sides, morph, cx, cy);
+        for (let k = 0; k < 4; k++) {
+          const a = rot + (k * TAU) / 4;
+          displace(cx + Math.cos(a) * outerR, cy + Math.sin(a) * outerR);
           ctx.moveTo(point.x + 1.8, point.y);
           ctx.arc(point.x, point.y, 1.8, 0, TAU);
         }
@@ -238,13 +250,29 @@ export default function GeometricField() {
     const onPointerOut = (event) => {
       if (!event.relatedTarget) pointer.active = false;
     };
-    const onPointerUp = (event) => {
-      if (event.pointerType === "touch") pointer.active = false;
-    };
-    const onPointerDown = (event) => {
+    const addRipple = (x, y) => {
       if (still) return;
-      ripples.push({ x: event.clientX, y: event.clientY, age: 0, color: accents[rippleCount++ % accents.length] });
+      ripples.push({ x, y, age: 0, color: accents[rippleCount++ % accents.length] });
       if (ripples.length > MAX_RIPPLES) ripples.shift();
+    };
+    // Mouse presses ripple straight away; on touch only a short, still tap does, so scroll
+    // swipes don't fire shockwaves.
+    const onPointerDown = (event) => {
+      if (event.pointerType === "touch") tap = { x: event.clientX, y: event.clientY, time: performance.now() };
+      else addRipple(event.clientX, event.clientY);
+    };
+    const onPointerUp = (event) => {
+      if (event.pointerType !== "touch") return;
+      pointer.active = false;
+      if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 12 && performance.now() - tap.time < 500) {
+        addRipple(event.clientX, event.clientY);
+      }
+      tap = null;
+    };
+    // The browser cancels the pointer when it takes a touch over for scrolling
+    const onPointerCancel = () => {
+      pointer.active = false;
+      tap = null;
     };
     const onScroll = () => {
       const delta = window.scrollY - lastScroll;
@@ -271,6 +299,7 @@ export default function GeometricField() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
@@ -282,6 +311,7 @@ export default function GeometricField() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerout", onPointerOut);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
