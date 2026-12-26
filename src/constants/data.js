@@ -11,7 +11,7 @@ const userData = {
   hero: {
     title: "I build applied machine learning systems, agents, and product software.",
     intro:
-      "My work sits at the intersection of model-driven systems and product delivery: retrieval, backend services, cloud infrastructure, and interfaces people can actually use.",
+      "My work sits at the intersection of model-driven systems and product delivery: retrieval, backend services, cloud infrastructure, and usable interfaces.",
     currentRole: "Senior Software Engineer / Design Principal at thinkbridge",
     currentRoleUrl: "https://thinkbridge.com/",
     currentSummary:
@@ -19,11 +19,11 @@ const userData = {
     stats: [
       {
         label: "Focus",
-        value: "Applied machine learning with product taste",
+        value: "Applied ML and agents",
       },
       {
         label: "Works with",
-        value: "Python, applied ML, Agents, AWS, GCP, Azure",
+        value: "Python, AWS, GCP, Azure",
       },
       {
         label: "Based in",
@@ -51,7 +51,7 @@ const userData = {
       category: "Notes App",
       summary:
         "A note-taking app in progress, designed to sync cleanly across your devices.",
-      stack: ["Notes", "Sync", "Product"],
+      stack: ["JavaScript", "GitHub API", "IndexedDB", "PWA"],
       accent: "var(--blue)",
     },
     {
@@ -88,7 +88,7 @@ const userData = {
       accent: "var(--cyan)",
     },
     {
-      title: "Ezrag",
+      title: "ezRAG",
       link: "https://github.com/slitheringblob/ezrag",
       imgUrl: "/ezrag.svg",
       year: "2025",
@@ -105,7 +105,7 @@ const userData = {
       year: "2026",
       category: "Personal Site",
       summary:
-        "This portfolio, rebuilt to present projects and technical focus with a cleaner structure and stronger visual voice.",
+        "This site: a static Next.js build with an interactive canvas background.",
       stack: ["Next.js", "Tailwind CSS"],
       accent: "var(--amber)",
     },
@@ -139,7 +139,7 @@ const userData = {
       company: "thinkbridge",
       year: "2025",
       companyLink: "https://thinkbridge.com",
-      desc: "Built a system that creates pathways for conversation agents used by one of the biggest players in the recruitment space worldwide.",
+      desc: "Built the system that generates conversation pathways for AI agents used by a global recruitment company.",
     },
     {
       title: "Senior Software Engineer",
@@ -199,10 +199,10 @@ const userData = {
     },
     {
       title: "High School",
-      company: "Kendriya Vidhyalaya, Surat",
+      company: "Kendriya Vidyalaya, Surat",
       year: "2015",
       companyLink: "https://no2hajirasurat.kvs.ac.in/",
-      desc: "The years where programming stopped being a subject and became the thing I wanted to keep doing.",
+      desc: "Where I started programming.",
     },
   ],
   socialLinks: {

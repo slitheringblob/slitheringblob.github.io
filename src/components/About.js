@@ -27,7 +27,7 @@ export default function About() {
             View resume
           </a>
           <a href={`mailto:${userData.email}`} className="button-secondary">
-            Start a conversation
+            Email me
           </a>
         </div>
 
@@ -78,7 +78,7 @@ export default function About() {
       <div className="mt-8 soft-card p-6 md:p-8">
         <p className="section-kicker">Reach out</p>
         <h2 className="mt-3 text-3xl text-[var(--txt)] md:text-4xl">
-          If the work feels aligned, send a note.
+          Get in touch.
         </h2>
         <div className="mt-8 space-y-4 text-xs md:text-sm">
           <a
