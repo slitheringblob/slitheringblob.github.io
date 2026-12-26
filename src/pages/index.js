@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <BlockWrapper
       title="Jaydeep Ganatra | Senior Software Engineer"
-      description="Portfolio of Jaydeep Ganatra: full-stack engineering, platform work, and selected software projects."
+      description="Portfolio of Jaydeep Ganatra: applied ML, agents, and product engineering."
     >
       <About />
     </BlockWrapper>

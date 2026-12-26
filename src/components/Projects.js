@@ -9,7 +9,7 @@ export default function Projects() {
       <div className="max-w-4xl">
         <h1 className="section-title">
           <span className="grad" style={{ "--g1": "var(--blue)", "--g2": "var(--cyan)", "--g3": "var(--green)" }}>
-            Things I make in my Free Time.
+            Side projects.
           </span>
         </h1>
       </div>

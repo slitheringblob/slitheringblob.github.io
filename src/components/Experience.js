@@ -12,15 +12,14 @@ export default function Experience() {
     <section className="editorial-wrap pb-12 pt-10 md:pb-20">
       <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-8 lg:self-start">
-          <p className="eyebrow">Career ledger</p>
+          <p className="eyebrow">career</p>
           <h1 className="section-title mt-8">
             <span className="grad" style={{ "--g1": "var(--violet)", "--g2": "var(--rose)", "--g3": "var(--orange)" }}>
-              Experience shaped by product work, backend delivery, and platform thinking.
+              Experience.
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-sm leading-7 md:text-base md:leading-8">
-            The titles changed over time, but the pattern stayed familiar: understand the problem,
-            simplify the system, and ship the thing without drama.
+            Two companies since 2019, mostly backend and applied ML.
           </p>
         </div>
 
