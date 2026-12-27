@@ -158,6 +158,10 @@
     border-top: 1px solid var(--bdr-hi);
   }
 
+  .ruled.is-centred {
+    @apply md:grid-cols-1 md:gap-5;
+  }
+
   .ruled-label {
     font-size: 13px;
     font-weight: 400;

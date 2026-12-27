@@ -74,21 +74,6 @@ const userData = {
       stack: "React",
     },
   ],
-  stack: [
-    "Python",
-    "TypeScript",
-    "Elixir",
-    "React",
-    "Phoenix",
-    "Next.js",
-    "AWS",
-    "GCP",
-    "Docker",
-    "Kubernetes",
-    "PostgreSQL",
-    "MongoDB",
-    "Git",
-  ],
   experience: [
     {
       company: "thinkbridge",

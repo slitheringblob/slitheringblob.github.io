@@ -1,4 +1,5 @@
 import React from "react";
+import { useRouter } from "next/router";
 import { FiArrowUpRight } from "react-icons/fi";
 import userData from "@/constants/data";
 
@@ -9,10 +10,13 @@ const links = [
 ];
 
 export default function Footer() {
+  // The home page is centred; the other pages line up with their left-hand labels
+  const centred = useRouter().pathname === "/";
+
   return (
     <footer className="editorial-wrap pb-10">
-      <div className="ruled py-10 md:py-12">
-        <h2 className="ruled-label">Contact</h2>
+      <div className={`ruled py-10 md:py-12 ${centred ? "is-centred text-center" : ""}`}>
+        <h2 className={centred ? "sr-only" : "ruled-label"}>Contact</h2>
         <div>
           <a
             href={`mailto:${userData.email}`}
@@ -20,7 +24,7 @@ export default function Footer() {
           >
             {userData.email}
           </a>
-          <div className="mt-7 flex flex-wrap gap-x-7 gap-y-4">
+          <div className={`mt-7 flex flex-wrap gap-x-7 gap-y-4 ${centred ? "justify-center" : ""}`}>
             {links.map((link) => (
               <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="text-link">
                 {link.label} <FiArrowUpRight />
