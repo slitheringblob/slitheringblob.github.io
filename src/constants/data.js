@@ -10,8 +10,9 @@ const userData = {
   resumeUrl: "/JaydeepGanatraResume.pdf",
   hero: {
     title: "I build applied machine learning systems, agents, and product software.",
-    currentRole: "Lead AI Solutions Engineer at thinkbridge",
-    currentRoleUrl: "https://thinkbridge.com/",
+    currentRole: "Lead AI Solutions Engineer",
+    currentCompany: "thinkbridge",
+    currentCompanyUrl: "https://thinkbridge.com/",
     currentSummary:
       "I built the coding agent that 200 people at thinkbridge use to evolve the software our platform generates. The platform builds custom business systems and is very opinionated about how they should run. The agent runs workflows written in a DSL I designed, on a GKE cluster that scales with the load.",
   },

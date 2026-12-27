@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import userData from "@/constants/data";
 
 export default function About() {
@@ -14,16 +14,16 @@ export default function About() {
 
       <div className="ruled is-centred mt-16 py-10 md:mt-28 md:py-14">
         <div className="mx-auto max-w-2xl">
-          <h2 className="text-xl leading-snug text-[var(--txt)] md:text-2xl">{hero.currentRole}</h2>
-          <p className="mt-4 [text-wrap:balance] text-sm leading-7 md:text-[15px] md:leading-8">{hero.currentSummary}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-x-7 gap-y-4">
-            <Link href="/experience" className="text-link">
-              All my work <FiArrowRight />
-            </Link>
-            <a href={hero.currentRoleUrl} target="_blank" rel="noreferrer" className="text-link">
-              Visit thinkbridge <FiArrowUpRight />
+          <h2 className="text-xl leading-snug text-[var(--txt)] md:text-2xl">
+            {hero.currentRole} at{" "}
+            <a href={hero.currentCompanyUrl} target="_blank" rel="noreferrer" className="company-link">
+              {hero.currentCompany}
             </a>
-          </div>
+          </h2>
+          <p className="mt-4 [text-wrap:balance] text-sm leading-7 md:text-[15px] md:leading-8">{hero.currentSummary}</p>
+          <Link href="/experience" className="text-link mt-6">
+            All my work <FiArrowRight />
+          </Link>
         </div>
       </div>
     </section>

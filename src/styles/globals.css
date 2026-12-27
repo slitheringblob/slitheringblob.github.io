@@ -223,6 +223,23 @@
     color: var(--blue);
   }
 
+  /* thinkbridge's brand purple is too dark for text on the dark theme, so it fills in behind */
+  .company-link {
+    margin: 0 -0.18em;
+    padding: 0.06em 0.18em;
+    border-radius: 6px;
+    text-decoration: underline 2px;
+    text-underline-offset: 5px;
+    transition: color 0.15s, background-color 0.15s, text-decoration-color 0.15s;
+  }
+
+  .company-link:hover,
+  .company-link:focus-visible {
+    background: #330066;
+    color: #fff;
+    text-decoration-color: transparent;
+  }
+
   /* Real screenshots: a hairline frame, nothing else */
   .shot {
     display: block;
