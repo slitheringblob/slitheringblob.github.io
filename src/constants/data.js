@@ -24,11 +24,12 @@ const userData = {
     phoneImage: { src: "/projects/nosk-phone.webp", width: 640, height: 1280, alt: "The same note open in Nosk on a phone" },
     year: "2026",
     summary:
-      "Opens your Obsidian vault in any browser, straight from its GitHub repo. There's no server and no sync subscription, and your notes stay plain markdown in a repo you own.",
+      "Read and edit a folder of markdown notes in any browser, straight from its GitHub repo. There's no server and no subscription, and the notes stay plain files in a repo you own.",
     details: [
       "Edits save on your device instantly and get committed to GitHub a few seconds later.",
-      "If Obsidian changed the same note in the meantime, both edits are merged.",
+      "If the same note changed somewhere else in the meantime, both edits are merged.",
       "After the first load it works offline and syncs when you're back.",
+      "It also understands Obsidian's links, callouts and tasks.",
     ],
     stack: "JavaScript, IndexedDB, GitHub API. No build step.",
   },
