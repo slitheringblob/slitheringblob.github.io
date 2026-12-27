@@ -11,17 +11,17 @@ export default function Projects() {
   const { featuredProject: main, projects, smallProjects, socialLinks } = userData;
 
   return (
-    <section className="editorial-wrap pb-12 pt-10 md:pb-20">
+    <section className="editorial-wrap pb-20 pt-14 md:pb-28 md:pt-20">
       <h1 className="section-title">Side projects.</h1>
 
-      <article className="panel mt-10 p-4 md:p-6">
+      <article className="mt-10 md:mt-14">
         {/* Column widths match the two aspect ratios, so both shots end up the same height */}
         <div className="grid gap-4 md:grid-cols-[1.6fr_0.5fr]">
           <Shot image={main.image} priority />
           <Shot image={main.phoneImage} className="hidden md:block" />
         </div>
 
-        <div className="grid gap-8 px-1 pb-3 pt-7 md:grid-cols-[1.1fr_1fr] md:gap-12 md:px-3 md:pt-9">
+        <div className="grid gap-8 pt-7 md:grid-cols-[1.1fr_1fr] md:gap-16 md:pt-9">
           <div>
             <h2 className="flex items-baseline gap-4 text-3xl text-[var(--txt)] md:text-4xl">
               {main.title}
@@ -51,11 +51,11 @@ export default function Projects() {
         </div>
       </article>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
+      <div className="mt-20 grid gap-16 md:mt-28 md:grid-cols-2 md:gap-10">
         {projects.map((project) => (
-          <article key={project.title} className="panel flex flex-col p-4 md:p-5">
+          <article key={project.title} className="flex flex-col">
             <Shot image={project.image} />
-            <div className="flex flex-1 flex-col px-1 pb-1 pt-6">
+            <div className="flex flex-1 flex-col pt-6">
               <h2 className="flex items-baseline gap-3 text-2xl text-[var(--txt)]">
                 {project.title}
                 <span className="text-xs font-normal tracking-normal text-[var(--txt-3)]">{project.year}</span>
@@ -72,30 +72,30 @@ export default function Projects() {
         ))}
       </div>
 
-      <div className="panel mt-8 px-5 py-6 md:px-8">
-        <h2 className="text-lg text-[var(--txt)]">Smaller things</h2>
-        <ul className="mt-4">
-          {smallProjects.map((project) => (
-            <li key={project.title} className="border-t border-[var(--bdr)]">
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-                className="group grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-1 py-4 text-sm md:grid-cols-[3.5rem_8rem_1fr_auto]"
-              >
-                <span className="text-[var(--txt-3)]">{project.year}</span>
-                <span className="font-semibold text-[var(--txt)] transition group-hover:text-[var(--amber)]">
-                  {project.title}
-                </span>
-                <span className="col-start-2 text-[var(--txt-2)] md:col-start-auto">{project.summary}</span>
-                <span className="col-start-2 text-xs leading-5 text-[var(--txt-3)] md:col-start-auto">{project.stack}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a href={socialLinks.github} target="_blank" rel="noreferrer" className="text-link mt-4">
-          Everything else is on GitHub <FiArrowUpRight />
-        </a>
+      <div className="ruled mt-20 pt-10 md:mt-28 md:pt-12">
+        <h2 className="ruled-label">Smaller things</h2>
+        <div>
+          <ul className="space-y-7">
+            {smallProjects.map((project) => (
+              <li key={project.title}>
+                <a href={project.link} target="_blank" rel="noreferrer" className="group block text-sm leading-7">
+                  <span className="flex flex-wrap items-baseline gap-x-4">
+                    <span className="text-lg font-bold tracking-[-0.04em] text-[var(--txt)] transition group-hover:text-[var(--amber)]">
+                      {project.title}
+                    </span>
+                    <span className="text-xs text-[var(--txt-3)]">
+                      {project.year}, {project.stack}
+                    </span>
+                  </span>
+                  <span className="text-[var(--txt-2)]">{project.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={socialLinks.github} target="_blank" rel="noreferrer" className="text-link mt-9">
+            Everything else is on GitHub <FiArrowUpRight />
+          </a>
+        </div>
       </div>
     </section>
   );

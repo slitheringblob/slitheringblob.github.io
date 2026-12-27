@@ -7,10 +7,8 @@
 :root {
   --bg: #06070b;
   --bg-elev: #0b0c12;
-  --panel: #0d0e16;
   --surface: #c0caf507;
   --surface-2: #c0caf50e;
-  --surface-3: #c0caf516;
   --bdr: #c0caf517;
   --bdr-hi: #c0caf533;
   --txt: #e4e8f7;
@@ -23,7 +21,6 @@
   --amber-fill-active: #fbbf24;
   --on-amber: #0b0a06;
   --amber-wash: #fbbf2412;
-  --amber-line: #fbbf2452;
   --amber-glow: #fbbf2459;
   --blue: #7aa2f7;
   --cyan: #7dcfff;
@@ -32,28 +29,20 @@
   --rose: #f7768e;
   --orange: #ff9e64;
   --ring: #e4e8f72e;
-  --nav-bg: #0b0c12d9;
-  --glass: #0b0c1266;
-  --card: #0b0c1238;
   --glow-opacity: .7;
-  --shadow-float: 0 60px 140px -60px #000000f2;
-  --r-sm: 8px;
   --r: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
   --mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f4f5f8; --bg-elev: #ffffff; --panel: #ffffff;
-  --surface: #ffffffb3; --surface-2: #0b0d140d; --surface-3: #0b0d1414;
+  --bg: #f4f5f8; --bg-elev: #ffffff;
+  --surface: #ffffffb3; --surface-2: #0b0d140d;
   --bdr: #0b0d141a; --bdr-hi: #0b0d1438;
   --txt: #0b0d14; --txt-2: #454c5e; --txt-3: #686f82; --txt-4: #b3b9c6;
-  --amber: #b45309; --amber-wash: #b453090f; --amber-line: #b4530959; --amber-glow: #b4530938;
+  --amber: #b45309; --amber-wash: #b453090f; --amber-glow: #b4530938;
   --blue: #0969da; --cyan: #0550ae; --violet: #8250df; --green: #116329; --rose: #cf222e; --orange: #953800;
-  --ring: #0b0d1424; --nav-bg: #ffffffd9; --glass: #ffffff80; --card: #ffffff5c; --glow-opacity: .5;
-  --shadow-float: 0 50px 100px -50px #0b0d1459;
+  --ring: #0b0d1424; --glow-opacity: .5;
   color-scheme: light;
 }
 
@@ -156,21 +145,6 @@
     animation: blink 1.05s step-end infinite;
   }
 
-  /* Type */
-  .eyebrow {
-    @apply inline-flex items-center gap-1;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--txt-3);
-  }
-
-  .eyebrow::before {
-    content: "~/";
-    color: var(--amber);
-  }
-
   .section-title {
     font-size: clamp(30px, 4.6vw, 52px);
     line-height: 1.05;
@@ -178,46 +152,37 @@
     color: var(--txt);
   }
 
-  .section-kicker {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  /* Page sections: a hairline, a label on the left, content on the right */
+  .ruled {
+    @apply grid gap-5 md:grid-cols-[13rem_1fr] md:gap-8;
+    border-top: 1px solid var(--bdr-hi);
+  }
+
+  .ruled.is-centred {
+    @apply md:grid-cols-1 md:gap-5;
+  }
+
+  .ruled-label {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 2rem;
+    letter-spacing: 0;
     color: var(--txt-3);
   }
 
-  .grad {
-    background: linear-gradient(90deg, var(--g1, var(--amber)), var(--g2, var(--rose)) 55%, var(--g3, var(--violet)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .nav-link {
+    padding: 8px 0;
+    color: var(--txt-2);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 8px;
+    transition: color 0.15s, text-decoration-color 0.15s;
   }
 
-  /* Surfaces */
-  /* Glassy surfaces: mostly see-through with a light frost, so the background shows */
-  .panel {
-    background: var(--glass);
-    border: 1px solid var(--bdr);
-    border-radius: var(--r-xl);
-    backdrop-filter: blur(2px) saturate(140%);
-    -webkit-backdrop-filter: blur(2px) saturate(140%);
-  }
+  .nav-link:hover { color: var(--txt); }
 
-  .soft-card {
-    background: var(--card);
-    border: 1px solid var(--bdr);
-    border-radius: var(--r-lg);
-    transition: border-color 0.2s, background-color 0.2s;
-  }
-
-  /* Colour-coded card: set --c on the element */
-  .tinted {
-    border-color: color-mix(in srgb, var(--c) 30%, var(--bdr));
-  }
-
-  .section-divider {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--amber-line) 15%, color-mix(in srgb, var(--blue) 35%, transparent) 50%, color-mix(in srgb, var(--violet) 35%, transparent) 85%, transparent);
+  .nav-link.is-active {
+    color: var(--txt);
+    text-decoration-color: var(--amber);
   }
 
   /* Buttons */
@@ -258,78 +223,21 @@
     color: var(--blue);
   }
 
-  /* Pills */
-  .stack-pill {
-    @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs;
-    --c: var(--blue);
-    background: var(--surface);
-    color: var(--txt);
-    border: 1px solid var(--bdr);
-    transition: border-color 0.15s, background-color 0.15s;
+  /* thinkbridge's brand purple is too dark for text on the dark theme, so it fills in behind */
+  .company-link {
+    margin: 0 -0.18em;
+    padding: 0.06em 0.18em;
+    border-radius: 6px;
+    text-decoration: underline 2px;
+    text-underline-offset: 5px;
+    transition: color 0.15s, background-color 0.15s, text-decoration-color 0.15s;
   }
 
-  .stack-pill::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--c);
-  }
-
-  .stack-pill:hover {
-    border-color: color-mix(in srgb, var(--c) 50%, transparent);
-    background: color-mix(in srgb, var(--c) 10%, transparent);
-  }
-
-  .stack-pill:nth-child(6n + 2) { --c: var(--violet); }
-  .stack-pill:nth-child(6n + 3) { --c: var(--green); }
-  .stack-pill:nth-child(6n + 4) { --c: var(--rose); }
-  .stack-pill:nth-child(6n + 5) { --c: var(--cyan); }
-  .stack-pill:nth-child(6n + 6) { --c: var(--orange); }
-
-  .nav-pill {
-    @apply rounded-full px-4 py-2 text-xs font-semibold;
-    color: var(--txt-2);
-    border: 1px solid var(--bdr);
-    transition: color 0.15s, background-color 0.15s, border-color 0.15s;
-  }
-
-  .nav-pill:hover {
-    color: var(--txt);
-    background: var(--surface-2);
-  }
-
-  .nav-pill.is-active {
-    color: var(--on-amber);
-    background: var(--amber-fill);
-    border-color: transparent;
-  }
-
-  /* Gradient hairline around the hero and nav panels */
-  .ambient-border {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .ambient-border::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--amber) 45%, transparent),
-      transparent 35%,
-      transparent 65%,
-      color-mix(in srgb, var(--violet) 40%, transparent)
-    );
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+  .company-link:hover,
+  .company-link:focus-visible {
+    background: #330066;
+    color: #fff;
+    text-decoration-color: transparent;
   }
 
   /* Real screenshots: a hairline frame, nothing else */

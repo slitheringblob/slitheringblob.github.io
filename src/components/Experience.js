@@ -4,7 +4,7 @@ import userData from "@/constants/data";
 
 export default function Experience() {
   return (
-    <section className="editorial-wrap pb-12 pt-10 md:pb-20">
+    <section className="editorial-wrap pb-6 pt-14 md:pb-10 md:pt-20">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div>
           <h1 className="section-title">Experience.</h1>
@@ -17,11 +17,11 @@ export default function Experience() {
         </a>
       </div>
 
-      <div className="panel mt-10 px-5 md:px-10">
+      <div className="mt-12 md:mt-16">
         {userData.experience.map((job) => (
           <article
             key={job.company}
-            className="grid gap-8 border-t border-[var(--bdr)] py-9 first:border-t-0 md:grid-cols-[15rem_1fr] md:gap-12 md:py-12"
+            className="ruled gap-y-10 py-10 md:py-14"
           >
             <header className="md:sticky md:top-8 md:self-start">
               <h2 className="text-2xl text-[var(--txt)] md:text-[26px]">
@@ -40,7 +40,7 @@ export default function Experience() {
               </ol>
             </header>
 
-            <div className="space-y-10">
+            <div className="max-w-2xl space-y-12">
               {job.work.map((item) => (
                 <section key={item.title}>
                   <h3 className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-base text-[var(--txt)] md:text-lg">
@@ -60,8 +60,8 @@ export default function Experience() {
           </article>
         ))}
 
-        <div className="grid gap-4 border-t border-[var(--bdr)] py-8 md:grid-cols-[15rem_1fr] md:gap-12">
-          <h2 className="text-sm text-[var(--txt-2)]">Before that</h2>
+        <div className="ruled py-10 md:py-12">
+          <h2 className="ruled-label">Before that</h2>
           <ul className="space-y-2 text-sm text-[var(--txt-2)]">
             {userData.earlier.map((item) => (
               <li key={item.text} className="grid grid-cols-[3.5rem_1fr]">

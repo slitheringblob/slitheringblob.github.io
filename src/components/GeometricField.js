@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from "react";
 
 // Animated background: a square vortex. Nested squares, each smaller and rotated a little
-// further than the last, form a tunnel centred on the viewport. The cursor bends and lights
+// further than the last, form a tunnel: centred on the home page, right of the text elsewhere,
+// gliding between the two. Lines are fainter behind the text; highlights are full strength. The cursor bends and lights
 // up nearby edges and its horizontal position sets the twist, clicks send a shockwave, and
 // scrolling spins and winds the vortex tighter. Colours come from the theme tokens.
 
 const TAU = Math.PI * 2;
-const SHRINK = 0.93;
-const MAX_SQUARES = 46;
+const SHRINK = 0.92;
+const MAX_SQUARES = 54;
+const QUIET = 0.35; // line strength behind the text, relative to the page edges
 const EDGE_STEP = 18;
 const ACCENTS = ["--amber", "--blue", "--violet", "--green", "--rose", "--cyan", "--orange"];
 
@@ -36,10 +38,18 @@ function parseColor(value) {
 }
 
 const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
+const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-export default function GeometricField() {
+export default function GeometricField({ centred = false }) {
   const canvasRef = useRef(null);
+  const centredRef = useRef(centred);
+  const redrawRef = useRef(null);
+
+  useEffect(() => {
+    centredRef.current = centred;
+    redrawRef.current?.();
+  }, [centred]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -54,6 +64,10 @@ export default function GeometricField() {
     let diagonal = 0;
     let ringStyle = "rgba(128,128,128,0.15)";
     let accents = [];
+    let dotStyles = [];
+    let centreX = 0;
+    let centreY = 0;
+    let layout = centredRef.current ? 1 : 0; // 0 = right of the text, 1 = centred
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, strength: 0 };
     const ripples = [];
@@ -70,8 +84,28 @@ export default function GeometricField() {
     function readColors() {
       const styles = getComputedStyle(document.documentElement);
       const ring = parseColor(styles.getPropertyValue("--ring") || "#80808026");
-      ringStyle = rgba(ring, ring[3]);
       accents = ACCENTS.map((name) => parseColor(styles.getPropertyValue(name) || "#888888"));
+      ringStyle = quietBehindText(ring, ring[3]);
+      dotStyles = accents.map((accent) => quietBehindText(accent, 0.9));
+    }
+
+    // Horizontal fade, so the pattern stays out of the way of the text. Text runs the full
+    // width on phones, so the lines never reach full strength there.
+    function quietBehindText(color, alpha) {
+      const edge = width < 768 ? 0.6 : 1;
+      const fade = ctx.createLinearGradient(0, 0, width || 1, 0);
+      fade.addColorStop(0, rgba(color, alpha * mix(QUIET, edge, layout)));
+      fade.addColorStop(0.25, rgba(color, alpha * QUIET));
+      fade.addColorStop(mix(0.5, 0.75, layout), rgba(color, alpha * QUIET));
+      fade.addColorStop(mix(0.9, 1, layout), rgba(color, alpha * edge));
+      return fade;
+    }
+
+    function place() {
+      const narrow = width < 768;
+      centreX = width * mix(narrow ? 1.02 : 0.88, 0.5, layout);
+      centreY = height * (narrow ? 0.24 : 0.36);
+      readColors();
     }
 
     // Sized from the element, which is 100lvh tall, so the mobile address bar showing and
@@ -87,6 +121,7 @@ export default function GeometricField() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       diagonal = Math.hypot(width, height);
+      place();
       if (!pointer.active) {
         pointer.x = pointer.tx = width / 2;
         pointer.y = pointer.ty = height / 2;
@@ -134,8 +169,8 @@ export default function GeometricField() {
     // highlighted, bucketed by brightness and drawn in solid colour. This keeps clicks cheap.
     function draw() {
       ctx.clearRect(0, 0, width, height);
-      const cx = width / 2 + (pointer.x - width / 2) * 0.15 * pointer.strength;
-      const cy = height / 2 + (pointer.y - height / 2) * 0.15 * pointer.strength;
+      const cx = centreX + (pointer.x - centreX) * 0.1 * pointer.strength;
+      const cy = centreY + (pointer.y - centreY) * 0.1 * pointer.strength;
       const twist =
         0.07 +
         0.05 * Math.sin(time * 0.4) +
@@ -169,7 +204,7 @@ export default function GeometricField() {
         }
       };
 
-      let size = diagonal * 0.75;
+      let size = diagonal * 1.1;
       for (let i = 0; i < MAX_SQUARES && size > 4; i++, size *= SHRINK) {
         // Every sixth square is a little brighter; the tiniest ones fade into the centre
         const fadeLevel = Math.round((i % 6 === 0 ? 1 : 0.75) * smooth(size / 40) * 4);
@@ -238,8 +273,8 @@ export default function GeometricField() {
       }
 
       ctx.globalAlpha = 0.6;
-      accents.forEach((accent, index) => {
-        ctx.fillStyle = rgba(accent, 0.9);
+      dotStyles.forEach((style, index) => {
+        ctx.fillStyle = style;
         ctx.fill(dotPaths[index]);
       });
       ctx.globalAlpha = 1;
@@ -256,6 +291,12 @@ export default function GeometricField() {
       pointer.x += (pointer.tx - pointer.x) * follow;
       pointer.y += (pointer.ty - pointer.y) * follow;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * Math.min(1, dt * 3);
+
+      const target = centredRef.current ? 1 : 0;
+      if (layout !== target) {
+        layout = Math.abs(target - layout) < 0.002 ? target : mix(layout, target, Math.min(1, dt * 3.5));
+        place();
+      }
 
       for (const ripple of ripples) ripple.age += dt;
       while (ripples.length && ripples[0].age > RIPPLE_LIFE) ripples.shift();
@@ -330,9 +371,14 @@ export default function GeometricField() {
       if (still) draw();
     });
 
-    readColors();
     resize();
     start();
+    redrawRef.current = () => {
+      if (!still) return; // the animation loop glides there by itself
+      layout = centredRef.current ? 1 : 0;
+      place();
+      draw();
+    };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut);
@@ -355,6 +401,7 @@ export default function GeometricField() {
       window.removeEventListener("resize", onResize);
       motionQuery.removeEventListener("change", onMotionChange);
       themeObserver.disconnect();
+      redrawRef.current = null;
     };
   }, []);
 
