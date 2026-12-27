@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from "react";
 
 // Animated background: a square vortex. Nested squares, each smaller and rotated a little
-// further than the last, form a tunnel centred on the viewport. The cursor bends and lights
+// further than the last, form a tunnel centred right of the text. The lines are fainter on the
+// left, where the text sits; highlights are full strength everywhere. The cursor bends and lights
 // up nearby edges and its horizontal position sets the twist, clicks send a shockwave, and
 // scrolling spins and winds the vortex tighter. Colours come from the theme tokens.
 
 const TAU = Math.PI * 2;
-const SHRINK = 0.93;
-const MAX_SQUARES = 46;
+const SHRINK = 0.92;
+const MAX_SQUARES = 54;
+const QUIET = 0.35; // line strength behind the text, relative to the right edge
 const EDGE_STEP = 18;
 const ACCENTS = ["--amber", "--blue", "--violet", "--green", "--rose", "--cyan", "--orange"];
 
@@ -54,6 +56,9 @@ export default function GeometricField() {
     let diagonal = 0;
     let ringStyle = "rgba(128,128,128,0.15)";
     let accents = [];
+    let dotStyles = [];
+    let centreX = 0;
+    let centreY = 0;
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, strength: 0 };
     const ripples = [];
@@ -70,8 +75,19 @@ export default function GeometricField() {
     function readColors() {
       const styles = getComputedStyle(document.documentElement);
       const ring = parseColor(styles.getPropertyValue("--ring") || "#80808026");
-      ringStyle = rgba(ring, ring[3]);
       accents = ACCENTS.map((name) => parseColor(styles.getPropertyValue(name) || "#888888"));
+      ringStyle = quietOnLeft(ring, ring[3]);
+      dotStyles = accents.map((accent) => quietOnLeft(accent, 0.9));
+    }
+
+    // Left-to-right fade, so the pattern stays out of the way of the text
+    function quietOnLeft(color, alpha) {
+      const fade = ctx.createLinearGradient(0, 0, width || 1, 0);
+      fade.addColorStop(0, rgba(color, alpha * QUIET));
+      fade.addColorStop(0.5, rgba(color, alpha * QUIET));
+      // Text runs the full width on phones, so it never reaches full strength there
+      fade.addColorStop(0.9, rgba(color, alpha * (width < 768 ? 0.6 : 1)));
+      return fade;
     }
 
     // Sized from the element, which is 100lvh tall, so the mobile address bar showing and
@@ -87,6 +103,9 @@ export default function GeometricField() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       diagonal = Math.hypot(width, height);
+      centreX = width * (width < 768 ? 1.02 : 0.88);
+      centreY = height * (width < 768 ? 0.24 : 0.36);
+      readColors();
       if (!pointer.active) {
         pointer.x = pointer.tx = width / 2;
         pointer.y = pointer.ty = height / 2;
@@ -134,8 +153,8 @@ export default function GeometricField() {
     // highlighted, bucketed by brightness and drawn in solid colour. This keeps clicks cheap.
     function draw() {
       ctx.clearRect(0, 0, width, height);
-      const cx = width / 2 + (pointer.x - width / 2) * 0.15 * pointer.strength;
-      const cy = height / 2 + (pointer.y - height / 2) * 0.15 * pointer.strength;
+      const cx = centreX + (pointer.x - centreX) * 0.1 * pointer.strength;
+      const cy = centreY + (pointer.y - centreY) * 0.1 * pointer.strength;
       const twist =
         0.07 +
         0.05 * Math.sin(time * 0.4) +
@@ -169,7 +188,7 @@ export default function GeometricField() {
         }
       };
 
-      let size = diagonal * 0.75;
+      let size = diagonal * 1.1;
       for (let i = 0; i < MAX_SQUARES && size > 4; i++, size *= SHRINK) {
         // Every sixth square is a little brighter; the tiniest ones fade into the centre
         const fadeLevel = Math.round((i % 6 === 0 ? 1 : 0.75) * smooth(size / 40) * 4);
@@ -238,8 +257,8 @@ export default function GeometricField() {
       }
 
       ctx.globalAlpha = 0.6;
-      accents.forEach((accent, index) => {
-        ctx.fillStyle = rgba(accent, 0.9);
+      dotStyles.forEach((style, index) => {
+        ctx.fillStyle = style;
         ctx.fill(dotPaths[index]);
       });
       ctx.globalAlpha = 1;
@@ -330,7 +349,6 @@ export default function GeometricField() {
       if (still) draw();
     });
 
-    readColors();
     resize();
     start();
 

@@ -6,30 +6,14 @@ const userData = {
   avatarUrl: "/avatar.jpg",
   email: "work@jaydeepganatra.dev",
   phone: "+91 9408657603",
-  address: "Surat, Gujarat, India",
+  address: "Surat, India",
   resumeUrl: "/JaydeepGanatraResume.pdf",
   hero: {
     title: "I build applied machine learning systems, agents, and product software.",
-    intro:
-      "My work sits at the intersection of model-driven systems and product delivery: retrieval, backend services, cloud infrastructure, and usable interfaces.",
     currentRole: "Lead AI Solutions Engineer at thinkbridge",
     currentRoleUrl: "https://thinkbridge.com/",
     currentSummary:
       "I built the coding agent that 200 people at thinkbridge use to evolve the software our platform generates. The platform builds custom business systems and is very opinionated about how they should run. The agent runs workflows written in a DSL I designed, on a GKE cluster that scales with the load.",
-    stats: [
-      {
-        label: "Focus",
-        value: "Applied ML and agents",
-      },
-      {
-        label: "Works with",
-        value: "Python, AWS, GCP, Azure",
-      },
-      {
-        label: "Based in",
-        value: "Surat, India",
-      },
-    ],
   },
   featuredProject: {
     title: "Nosk",

@@ -1,125 +1,36 @@
 import React from "react";
-import { FiArrowUpRight } from "react-icons/fi";
+import Link from "next/link";
+import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 import userData from "@/constants/data";
 
-const statColors = ["var(--blue)", "var(--green)", "var(--violet)"];
-
 export default function About() {
+  const { hero, stack } = userData;
+
   return (
-    <section className="editorial-wrap pb-10 pt-8 md:pb-16 md:pt-10">
-      <div className="panel ambient-border relative overflow-hidden px-6 py-8 md:px-10 md:py-12">
-        <div className="max-w-4xl">
-          <h1 className="text-[clamp(34px,5.6vw,68px)] leading-[1] tracking-[-0.055em] text-[var(--txt)]">
-            {userData.hero.title}<span className="cursor" aria-hidden="true"></span>
-          </h1>
-          <p className="mt-6 max-w-3xl text-sm leading-7 md:text-base md:leading-8">
-            {userData.hero.intro}
-          </p>
-        </div>
+    <section className="editorial-wrap pt-14 md:pt-24">
+      <h1 className="max-w-4xl text-[clamp(34px,5.6vw,68px)] leading-[1] tracking-[-0.055em] text-[var(--txt)]">
+        {hero.title}<span className="cursor" aria-hidden="true"></span>
+      </h1>
 
-        <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center">
-          <a
-            href={userData.resumeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="button-primary"
-          >
-            View resume
-          </a>
-          <a href={`mailto:${userData.email}`} className="button-secondary">
-            Email me
-          </a>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {userData.hero.stats.map((item, idx) => (
-            <div key={item.label} className="soft-card tinted px-5 py-4" style={{ "--c": statColors[idx % statColors.length] }}>
-              <p className="section-kicker text-[var(--c)]">{item.label}</p>
-              <p className="mt-3 text-sm leading-6 text-[var(--txt)]">{item.value}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="soft-card p-6 md:p-8">
-          <p className="section-kicker">Core stack</p>
-          <h2 className="mt-3 text-3xl text-[var(--txt)] md:text-4xl">
-            <span className="grad">Things I know.</span>
-          </h2>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {userData.stack.map((item) => (
-              <span key={item} className="stack-pill">
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="soft-card p-6 md:p-8">
-          <p className="section-kicker">Current role</p>
-          <div className="mt-4 space-y-4">
-            <div>
-              <p className="text-lg font-bold tracking-[-0.03em] text-[var(--txt)] md:text-xl">{userData.hero.currentRole}</p>
-              <p className="mt-2 text-sm leading-7">{userData.hero.currentSummary}</p>
-            </div>
-            <a
-              href={userData.hero.currentRoleUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--blue)] hover:underline underline-offset-4"
-            >
-              Visit company <FiArrowUpRight />
+      <div className="ruled mt-16 py-10 md:mt-28 md:py-12">
+        <h2 className="ruled-label">Now</h2>
+        <div className="max-w-xl">
+          <p className="text-xl font-bold leading-snug tracking-[-0.04em] text-[var(--txt)] md:text-2xl">{hero.currentRole}</p>
+          <p className="mt-4 text-sm leading-7 md:text-[15px] md:leading-8">{hero.currentSummary}</p>
+          <div className="mt-6 flex flex-wrap gap-x-7 gap-y-4">
+            <Link href="/experience" className="text-link">
+              All my work <FiArrowRight />
+            </Link>
+            <a href={hero.currentRoleUrl} target="_blank" rel="noreferrer" className="text-link">
+              Visit thinkbridge <FiArrowUpRight />
             </a>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 soft-card p-6 md:p-8">
-        <p className="section-kicker">Reach out</p>
-        <h2 className="mt-3 text-3xl text-[var(--txt)] md:text-4xl">
-          Get in touch.
-        </h2>
-        <div className="mt-8 space-y-4 text-xs md:text-sm">
-          <a
-            href={`mailto:${userData.email}`}
-            className="flex items-center justify-between border-b border-[var(--bdr)] pb-4 text-[var(--txt)] transition hover:text-[var(--c)]"
-            style={{ "--c": "var(--rose)" }}
-          >
-            <span>Email</span>
-            <span>{userData.email}</span>
-          </a>
-          <a
-            href={userData.socialLinks.github}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between border-b border-[var(--bdr)] pb-4 text-[var(--txt)] transition hover:text-[var(--c)]"
-            style={{ "--c": "var(--violet)" }}
-          >
-            <span>GitHub</span>
-            <span>@{userData.githubUsername}</span>
-          </a>
-          <a
-            href={userData.socialLinks.linkedin}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between border-b border-[var(--bdr)] pb-4 text-[var(--txt)] transition hover:text-[var(--c)]"
-            style={{ "--c": "var(--blue)" }}
-          >
-            <span>LinkedIn</span>
-            <span>Connect</span>
-          </a>
-          <a
-            href={userData.resumeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between text-[var(--txt)] transition hover:text-[var(--c)]"
-            style={{ "--c": "var(--amber)" }}
-          >
-            <span>Resume</span>
-            <span>Open PDF</span>
-          </a>
-        </div>
+      <div className="ruled py-10 md:py-12">
+        <h2 className="ruled-label">Stack</h2>
+        <p className="max-w-xl text-base leading-8 text-[var(--txt)] md:text-lg md:leading-9">{stack.join(", ")}</p>
       </div>
     </section>
   );
